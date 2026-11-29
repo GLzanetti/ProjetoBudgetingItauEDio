@@ -1,20 +1,23 @@
 package br.com.ItauDIO.Budgeting.domain;
 
 import br.com.ItauDIO.Budgeting.domain.exception.InvalidTransactionException;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 
 @Getter
-@AllArgsConstructor
-@NoArgsConstructor
 public class Transaction {
-    private TransactionId id;
-    private String description;
-    private long amount;
-    private Category category;
+    private final TransactionId id;
+    private final String description;
+    private final long amount;
+    private final Category category;
 
     public Transaction(String description, long amount, Category category) {
+        this(new TransactionId(), description, amount, category);
+    }
+
+    public Transaction(TransactionId id, String description, long amount, Category category) {
+        if (id == null) {
+            throw new InvalidTransactionException("O ID da transação é obrigatório.");
+        }
         if (description == null || description.isBlank()) {
             throw new InvalidTransactionException("A descrição da transação não pode ser vazia.");
         }
@@ -24,7 +27,7 @@ public class Transaction {
         if (category == null) {
             throw new InvalidTransactionException("A categoria da transação é obrigatória.");
         }
-        this.id = new TransactionId();
+        this.id = id;
         this.description = description;
         this.amount = amount;
         this.category = category;
