@@ -22,6 +22,8 @@ import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 import java.lang.reflect.Method;
 import java.net.URI;
+import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -131,7 +133,6 @@ class GlobalExceptionHandlerTest {
         assertEquals(URI.create("/errors/malformed-request"), pd.getType());
     }
 
-/*
     @Test
     @DisplayName("Deve tratar MethodArgumentNotValidException com 400 Bad Request e detalhes dos campos")
     void deveTratarMethodArgumentNotValidException() throws NoSuchMethodException {
@@ -147,10 +148,16 @@ class GlobalExceptionHandlerTest {
 
         assertEquals(HttpStatus.BAD_REQUEST.value(), pd.getStatus());
         assertEquals("Erro de validação", pd.getTitle());
-        assertEquals("amount: deve ser maior que zero", pd.getDetail());
+        assertEquals("Falha na validação dos campos.", pd.getDetail());
         assertEquals(URI.create("/errors/validation"), pd.getType());
+
+        @SuppressWarnings("unchecked")
+        var errors = (List<Map<String, String>>) pd.getProperties().get("errors");
+        assertNotNull(errors);
+        assertEquals(1, errors.size());
+        assertEquals("amount", errors.getFirst().get("field"));
+        assertEquals("deve ser maior que zero", errors.getFirst().get("message"));
     }
-*/
 
     @Test
     @DisplayName("Deve tratar MaxUploadSizeExceededException com 413 Payload Too Large")
