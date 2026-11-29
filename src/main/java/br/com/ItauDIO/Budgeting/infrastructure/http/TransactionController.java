@@ -4,6 +4,7 @@ import br.com.ItauDIO.Budgeting.application.ListTransactionsByCategoryUseCase;
 import br.com.ItauDIO.Budgeting.application.PersistTransactionUseCase;
 import br.com.ItauDIO.Budgeting.application.ProcessVoiceCommandUseCase;
 import br.com.ItauDIO.Budgeting.domain.Category;
+import br.com.ItauDIO.Budgeting.infrastructure.exception.AudioProcessingException;
 import br.com.ItauDIO.Budgeting.infrastructure.http.request.TransactionRequest;
 import br.com.ItauDIO.Budgeting.infrastructure.http.response.TransactionResponse;
 import jakarta.validation.Valid;
@@ -45,6 +46,9 @@ public class TransactionController {
 
     @PostMapping(value = "/ai", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = "audio/wav")
     public ResponseEntity<byte[]> transcribe(@RequestParam("file") MultipartFile file) {
+        if (file.isEmpty()) {
+            throw new AudioProcessingException("O arquivo de áudio não pode estar vazio.");
+        }
         byte[] audio = processVoiceCommandUseCase.execute(file.getResource());
 
         return ResponseEntity.ok()
