@@ -2,6 +2,7 @@ package br.com.ItauDIO.Budgeting.infrastructure.http;
 
 import br.com.ItauDIO.Budgeting.application.ListTransactionsByCategoryUseCase;
 import br.com.ItauDIO.Budgeting.application.PersistTransactionUseCase;
+import br.com.ItauDIO.Budgeting.application.ProcessTextCommandUseCase;
 import br.com.ItauDIO.Budgeting.application.ProcessVoiceCommandUseCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -34,12 +35,16 @@ class TransactionControllerValidationTest {
     @Mock
     private ProcessVoiceCommandUseCase processVoiceCommandUseCase;
 
+    @Mock
+    private ProcessTextCommandUseCase processTextCommandUseCase;
+
     @BeforeEach
     void setUp() {
         TransactionController controller = new TransactionController(
                 persistTransactionUseCase,
                 listTransactionsByCategoryUseCase,
-                processVoiceCommandUseCase
+                processVoiceCommandUseCase,
+                processTextCommandUseCase
         );
         mockMvc = MockMvcBuilders.standaloneSetup(controller)
                 .setControllerAdvice(new GlobalExceptionHandler())

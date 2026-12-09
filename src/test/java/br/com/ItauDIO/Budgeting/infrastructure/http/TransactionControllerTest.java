@@ -2,6 +2,7 @@ package br.com.ItauDIO.Budgeting.infrastructure.http;
 
 import br.com.ItauDIO.Budgeting.application.ListTransactionsByCategoryUseCase;
 import br.com.ItauDIO.Budgeting.application.PersistTransactionUseCase;
+import br.com.ItauDIO.Budgeting.application.ProcessTextCommandUseCase;
 import br.com.ItauDIO.Budgeting.application.ProcessVoiceCommandUseCase;
 import br.com.ItauDIO.Budgeting.application.input.PersistTransactionInput;
 import br.com.ItauDIO.Budgeting.application.output.TransactionOutput;
@@ -44,12 +45,16 @@ class TransactionControllerTest {
     @Mock
     private ProcessVoiceCommandUseCase processVoiceCommandUseCase;
 
+    @Mock
+    private ProcessTextCommandUseCase processTextCommandUseCase;
+
     @BeforeEach
     void setUp() {
         TransactionController controller = new TransactionController(
                 persistTransactionUseCase,
                 listTransactionsByCategoryUseCase,
-                processVoiceCommandUseCase
+                processVoiceCommandUseCase,
+                processTextCommandUseCase
         );
 
         this.mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
