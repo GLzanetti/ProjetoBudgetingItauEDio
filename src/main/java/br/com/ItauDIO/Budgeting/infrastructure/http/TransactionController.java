@@ -4,8 +4,10 @@ import br.com.ItauDIO.Budgeting.application.ListTransactionsByCategoryUseCase;
 import br.com.ItauDIO.Budgeting.application.PersistTransactionUseCase;
 import br.com.ItauDIO.Budgeting.application.ProcessVoiceCommandUseCase;
 import br.com.ItauDIO.Budgeting.domain.Category;
+import br.com.ItauDIO.Budgeting.infrastructure.exception.AudioProcessingException;
 import br.com.ItauDIO.Budgeting.infrastructure.http.request.TransactionRequest;
 import br.com.ItauDIO.Budgeting.infrastructure.http.response.TransactionResponse;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -32,7 +34,7 @@ public class TransactionController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public TransactionResponse createTransaction(@RequestBody TransactionRequest request){
+    public TransactionResponse createTransaction(@Valid @RequestBody TransactionRequest request){
         var transaction = persistTransactionUseCase.execute(request.toInput());
         return TransactionResponse.from(transaction);
     }
@@ -44,6 +46,9 @@ public class TransactionController {
 
     @PostMapping(value = "/ai", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = "audio/wav")
     public ResponseEntity<byte[]> transcribe(@RequestParam("file") MultipartFile file) {
+        if (file.isEmpty()) {
+            throw new AudioProcessingException("O arquivo de áudio não pode estar vazio.");
+        }
         byte[] audio = processVoiceCommandUseCase.execute(file.getResource());
 
         return ResponseEntity.ok()
