@@ -24,24 +24,19 @@ Dito isso, há bastante espaço para evoluir. Organizei as sugestões em **3 ní
 > - **Cobertura de código:** JaCoCo configurado no `pom.xml` para gerar relatórios.
 >
 > **O que ainda pode evoluir:**
-> - Adicionar teste para o novo `SumTransactionsByCategoryUseCase` (único use case sem teste).
 > - Adicionar teste do `sumAmountByCategory` no `JpaTransactionRepositoryTest`.
 > - Considerar testes de integração com `@DataJpaTest` + H2 para validar a `@Query` JPQL do `sumAmountByCategory`.
 
-### 2. Zero validação de entrada
+### 2. ~~Zero validação de entrada~~ ✅ RESOLVIDO
 
-Não há nenhuma validação em nenhuma camada:
-- O `TransactionRequest` aceita `amount` negativo ou nulo silenciosamente.
-- A `Transaction` não valida nada — podemos criar transações com descrição vazia e valor zero.
-- O `PersistTransactionInput` aceita qualquer coisa.
-
-> [!TIP]
-> O teste [`TransactionTest.deveAceitarValoresLimitrofesSemValidacao()`](file:///c:/Users/gabri/IdeaProjects/ProjetoBudgetingItauEDio/src/test/java/br/com/ItauDIO/Budgeting/domain/TransactionTest.java#L68-L76) **documenta explicitamente** que valores zero e negativos são aceitos sem validação. Isso é bom como documentação do comportamento atual, mas reforça que a validação é uma pendência.
-
-**Sugestões:**
-- Adicionar validação no **domínio** (fail fast): `Transaction` deve lançar exceção para valores inválidos.
-- Adicionar `@Valid` + Bean Validation (`@NotBlank`, `@NotNull`, `@Positive`) nos DTOs de request.
-- Criar exceções de domínio próprias (`InvalidTransactionException`, etc.).
+> [!NOTE]
+> **Estado anterior:** Não havia validação em nenhuma camada (`TransactionRequest`, `Transaction` e `PersistTransactionInput` aceitavam valores nulos, vazios ou negativos).
+>
+> **O que foi implementado:**
+> - **Dependência:** Adicionado `spring-boot-starter-validation` no [`pom.xml`](file:///c:/Users/gabri/IdeaProjects/ProjetoBudgetingItauEDio/pom.xml).
+> - **Domínio (fail fast):** [`Transaction`](file:///c:/Users/gabri/IdeaProjects/ProjetoBudgetingItauEDio/src/main/java/br/com/ItauDIO/Budgeting/domain/Transaction.java) valida `description` (não nula/em branco), `amount` (`> 0`) e `category` (não nula), lançando `InvalidTransactionException`.
+> - **Aplicação & HTTP:** [`PersistTransactionInput`](file:///c:/Users/gabri/IdeaProjects/ProjetoBudgetingItauEDio/src/main/java/br/com/ItauDIO/Budgeting/application/input/PersistTransactionInput.java) valida os parâmetros no construtor compacto; [`TransactionRequest`](file:///c:/Users/gabri/IdeaProjects/ProjetoBudgetingItauEDio/src/main/java/br/com/ItauDIO/Budgeting/infrastructure/http/request/TransactionRequest.java) usa `@NotBlank`, `@NotNull` e `@Positive`; e [`TransactionController`](file:///c:/Users/gabri/IdeaProjects/ProjetoBudgetingItauEDio/src/main/java/br/com/ItauDIO/Budgeting/infrastructure/http/TransactionController.java) aplica `@Valid` no `POST /transactions`.
+> - **Testes:** Adicionados [`TransactionValidationTest`](file:///c:/Users/gabri/IdeaProjects/ProjetoBudgetingItauEDio/src/test/java/br/com/ItauDIO/Budgeting/domain/TransactionValidationTest.java) (5 testes), [`TransactionReconstitutionValidationTest`](file:///c:/Users/gabri/IdeaProjects/ProjetoBudgetingItauEDio/src/test/java/br/com/ItauDIO/Budgeting/domain/TransactionReconstitutionValidationTest.java) (6 testes) e [`TransactionControllerValidationTest`](file:///c:/Users/gabri/IdeaProjects/ProjetoBudgetingItauEDio/src/test/java/br/com/ItauDIO/Budgeting/infrastructure/http/TransactionControllerValidationTest.java) (8 testes, cobrindo também descrição nula/vazia, valor negativo, múltiplos erros estruturados e arquivo vazio em `/transactions/ai`).
 
 ### 3. ~~Tratamento de erros inexistente~~ ✅ RESOLVIDO
 
@@ -164,7 +159,7 @@ O sistema é apenas API. Um frontend enriqueceria muito a experiência:
 - **Transações recorrentes:** Contas fixas como aluguel, streaming, etc.
 - **Metas de economia:** "Quero juntar R\$5.000 até dezembro."
 
-### 14. Chat por texto além de voz
+### 14. ✅ Chat por texto além de voz
 
 Adicionar um endpoint `POST /transactions/ai/text` que aceite texto puro (JSON com `message`), sem precisar de áudio. Permite integração com chatbots, WhatsApp, Telegram, etc.
 
@@ -186,7 +181,7 @@ Atualmente cada interação com a IA é stateless. O assistente não lembra do q
 
 O `compose.yml` só tem o MySQL. Adicionar a própria aplicação como serviço Docker com multi-stage build tornaria o deploy muito mais simples e portável.
 
-### 18. Documentação da API (OpenAPI / Swagger)
+### 18. ✅ Documentação da API (OpenAPI / Swagger)
 
 Adicionar `springdoc-openapi` para gerar documentação interativa automaticamente. Facilita para outros devs consumirem a API.
 
@@ -198,7 +193,7 @@ Adicionar `springdoc-openapi` para gerar documentação interativa automaticamen
 flowchart LR
     subgraph ALTA["🔴 Alta Prioridade"]
         A1["✅ Testes automatizados"]
-        A2["Validação de entrada"]
+        A2["✅ Validação de entrada"]
         A3["✅ Tratamento de erros"]
         A4["✅ Fix healthcheck Docker"]
     end
@@ -208,7 +203,7 @@ flowchart LR
         B2["Expandir categorias"]
         B3["Filtro por data + paginação"]
         B4["✅ Melhorar system prompt"]
-        B5["Separar orquestração IA\ndo Controller"]
+        B5["✅ Separar orquestração IA\ndo Controller"]
         B6["✅ Suporte multi-formato áudio"]
     end
 
@@ -264,12 +259,12 @@ Ao analisar o código-fonte real (que difere em alguns pontos do que o README de
 > - [`TransactionResponse`](file:///c:/Users/gabri/IdeaProjects/ProjetoBudgetingItauEDio/src/main/java/br/com/ItauDIO/Budgeting/infrastructure/http/response/TransactionResponse.java#L7) declara `BigDecimal amount`.
 > - O system prompt instrui claramente que valores de persistência vão em centavos e saídas de consulta vêm em reais.
 
-### 22. ~~Construção do `ChatClient` dentro do Controller~~ ⚠️ PARCIALMENTE RESOLVIDO
+### 22. ~~Construção do `ChatClient` dentro do Controller~~ ✅ RESOLVIDO
 
 > [!NOTE]
-> **O que mudou:** A [`BudgetingApplication`](file:///c:/Users/gabri/IdeaProjects/ProjetoBudgetingItauEDio/src/main/java/br/com/ItauDIO/Budgeting/BudgetingApplication.java#L11-L14) agora define um `@Bean ChatClient` na classe de configuração.
+> **Estado anterior:** O `TransactionController` construía seu próprio `ChatClient` no construtor, ignorando o bean definido na `BudgetingApplication`.
 >
-> **O que NÃO mudou:** O [`TransactionController`](file:///c:/Users/gabri/IdeaProjects/ProjetoBudgetingItauEDio/src/main/java/br/com/ItauDIO/Budgeting/infrastructure/http/TransactionController.java#L36-L43) **ainda constrói seu próprio `ChatClient`** no construtor com `chatClientBuilder.defaultSystem(...).defaultTools(...).build()`, ignorando o bean definido na `BudgetingApplication`. Existem efetivamente dois `ChatClient`: um no bean (não usado) e outro no controller (com as tools). Idealmente, a configuração completa (system prompt + tools) deveria estar em uma `@Configuration` separada e o controller receberia o `ChatClient` já pronto.
+> **O que foi implementado:** A configuração do `@Bean ChatClient` foi centralizada na [`BudgetingApplication`](file:///c:/Users/gabri/IdeaProjects/ProjetoBudgetingItauEDio/src/main/java/br/com/ItauDIO/Budgeting/BudgetingApplication.java) com `system-message.st` e as 3 tools, e o [`TransactionController`](file:///c:/Users/gabri/IdeaProjects/ProjetoBudgetingItauEDio/src/main/java/br/com/ItauDIO/Budgeting/infrastructure/http/TransactionController.java) agora apenas delega para [`ProcessVoiceCommandUseCase`](file:///c:/Users/gabri/IdeaProjects/ProjetoBudgetingItauEDio/src/main/java/br/com/ItauDIO/Budgeting/application/ProcessVoiceCommandUseCase.java).
 
 ### 23. ~~README vs código real — dessincronização~~ ✅ RESOLVIDO
 
@@ -314,7 +309,7 @@ Uma nova tool de IA (`Sum-transactions-by-category`) que permite ao assistente r
 | BigDecimal | ✅ Conversão correta centavos → reais |
 | Null safety | ✅ Trata `null` do `SUM()` SQL corretamente |
 | System Prompt | ✅ Tool documentada com orientação de quando usá-la |
-| Testes | ❌ **Não há teste unitário** para este use case |
+| Testes | ✅ **Implementado** (`SumTransactionsByCategoryUseCaseTest`) |
 | README | ⚠️ Tool não documentada na tabela de endpoints/funcionalidades |
 
 ### Sugestões para a nova feature
@@ -361,30 +356,30 @@ Foram adicionadas dependências de teste específicas:
 
 ```mermaid
 flowchart TD
-    subgraph RESOLVIDOS["✅ Resolvidos (9 pontos)"]
+    subgraph RESOLVIDOS["✅ Resolvidos (13 pontos)"]
         R1["#1 Testes automatizados"]
+        R2["#2 Validação de entrada"]
         R3["#3 Tratamento de erros"]
         R4["#4 Healthcheck Docker"]
         R8["#8 System prompt melhorado"]
+        R9["#9 Separar orquestração IA"]
         R10["#10 Multi-formato áudio"]
         R20["#20 Typo findAllByCategory"]
         R21["#21 BigDecimal na saída"]
+        R22["#22 ChatClient centralizado"]
         R23["#23 README sincronizado"]
         R24["#24 Testes existem"]
+        RNEW["Teste do SumUseCase"]
     end
 
-    subgraph PARCIAL["⚠️ Parcialmente Resolvidos (2 pontos)"]
+    subgraph PARCIAL["⚠️ Parcialmente Resolvidos (1 ponto)"]
         P19["#19 Use Cases ainda usam\nclasses concretas"]
-        P22["#22 ChatClient duplicado\n(bean + controller)"]
     end
 
-    subgraph PENDENTES["❌ Pendentes (7 pontos)"]
-        X2["#2 Validação de entrada"]
+    subgraph PENDENTES["❌ Pendentes (4 pontos)"]
         X5["#5 Enriquecer domínio"]
         X6["#6 Expandir categorias"]
         X7["#7 Filtro por data"]
-        X9["#9 Separar orquestração IA"]
-        XNEW["Teste do SumUseCase"]
         XDOC["Doc Sum no README"]
     end
 ```
